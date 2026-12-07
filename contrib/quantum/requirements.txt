@@ -1,0 +1,16 @@
+# contrib/quantum: optional dependencies
+#
+# Nothing in this file is required. simple_hashlock.py and utxo_quantum_audit.py
+# run on the Python 3.9+ standard library alone.
+#
+# Install the optional packages with:
+#     python3 -m pip install -r requirements.txt
+
+# Constant-time ECDSA signing through libsecp256k1. Used automatically by
+# simple_hashlock.py when present. Without it, signing falls back to the
+# built-in pure-Python implementation, which is not constant-time.
+coincurve>=21.0.0
+
+# Independent Script interpreter. Used by `simple_hashlock.py selftest` and by
+# the test suite to cross-check every spend. Not used for signing.
+python-bitcoinlib>=0.12.2

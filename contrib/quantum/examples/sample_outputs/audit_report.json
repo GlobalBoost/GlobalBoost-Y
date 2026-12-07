@@ -1,0 +1,185 @@
+{
+  "tool": "utxo_quantum_audit",
+  "version": "0.1.0",
+  "generated_utc": "2026-12-07 04:43:03 UTC",
+  "network": "regtest",
+  "chain": "regtest",
+  "height": 512000,
+  "node": "127.0.0.1:18443",
+  "wallet": null,
+  "mode": "wallet",
+  "minconf": 1,
+  "history": {
+    "checked": true,
+    "transactions_scanned": 14,
+    "transactions_failed": 0,
+    "revealed_pubkeys": 14
+  },
+  "summary": {
+    "utxo_count": 10,
+    "total_bsty": "13885.50000000",
+    "by_level": {
+      "HIGH": {
+        "count": 5,
+        "bsty": "6635.50000000"
+      },
+      "MEDIUM": {
+        "count": 2,
+        "bsty": "250.00000000"
+      },
+      "LOW": {
+        "count": 3,
+        "bsty": "7000.00000000"
+      },
+      "UNKNOWN": {
+        "count": 0,
+        "bsty": "0.00000000"
+      }
+    },
+    "exposed_at_rest_bsty": "6635.50000000",
+    "hash_protected_at_rest_bsty": "7250.00000000",
+    "exposed_percent": 47.79
+  },
+  "utxos": [
+    {
+      "txid": "767992575ce2ccec2ad379a9a884f0fcb914a583f6ed3dcaed5f11621e15c683",
+      "vout": 0,
+      "amount_bsty": "5000.00000000",
+      "confirmations": 310112,
+      "address": "",
+      "label": "early mining reward",
+      "script_type": "p2pk",
+      "script_pubkey": "21031fa825f9871b982078c0ef2cbb58e82c1a03c33b31b1e376b390ed23f5baeea4ac",
+      "exposure": "HIGH",
+      "reasons": [
+        "P2PK: the public key is stored in the output script itself"
+      ]
+    },
+    {
+      "txid": "a45f37528bd61501a4efb253b006e46621c81d066e5485345fbd62d73c44e1f8",
+      "vout": 0,
+      "amount_bsty": "1250.50000000",
+      "confirmations": 8412,
+      "address": "mqjKSoac5UhiVmEsvarjRVW5xHWotoGEXy",
+      "label": "donations",
+      "script_type": "p2pkh",
+      "script_pubkey": "76a9147007e7bd0851db578cda5c783258d5bf1506354e88ac",
+      "exposure": "HIGH",
+      "reasons": [
+        "public key already revealed on-chain by an earlier spend (tx a8e2c57aa7a4...)"
+      ]
+    },
+    {
+      "txid": "8ee32dec51e9dbfe2efacc91314aa802daa4e1b4f1ed1ebc4ff929c9a8a1d959",
+      "vout": 0,
+      "amount_bsty": "300.00000000",
+      "confirmations": 1204,
+      "address": "gbrt1pdevyjd2cqurmczpmkhrr5c8yt3fmspf3z29yzf5fhkfxaw762wvqr9ect8",
+      "label": "",
+      "script_type": "p2tr",
+      "script_pubkey": "51206e584935580707bc083bb5c63a60e45c53b80531128a412689bd926ebbda5398",
+      "exposure": "HIGH",
+      "reasons": [
+        "Taproot: the 32-byte output is itself a public key (key-path spendable)"
+      ]
+    },
+    {
+      "txid": "04b01b302d9fe4620510991181ea7bec1cd44796449528426d7d8082a28e9109",
+      "vout": 0,
+      "amount_bsty": "75.00000000",
+      "confirmations": 950,
+      "address": "2N6pMjyMQfVX8QApFbsf6kNT1uT3W8pbdgw",
+      "label": "",
+      "script_type": "p2sh",
+      "script_pubkey": "a91494ddd581fab554c1ca6e69c7bb11273e47fc27d587",
+      "exposure": "HIGH",
+      "reasons": [
+        "public key of the wrapped P2WPKH already revealed on-chain (tx a1ac84831870...)"
+      ]
+    },
+    {
+      "txid": "d7b442af727e34d1488b7a5166c74837dbd971d2c3806ac624db4bf36719a794",
+      "vout": 0,
+      "amount_bsty": "10.00000000",
+      "confirmations": 77001,
+      "address": "",
+      "label": "",
+      "script_type": "multisig",
+      "script_pubkey": "51210364c308c0b6557d6f95dfb92653ac5ae73f2ca2572f023e3332a447f2414ee6f42102d1feedea2ca620d48732d930c9a9cca1675f6327f5066a388d4ec2f3e77455af52ae",
+      "exposure": "HIGH",
+      "reasons": [
+        "bare multisig: all 2 public keys are stored in the output script"
+      ]
+    },
+    {
+      "txid": "c364eb6355a7b7b68b0b4072304e5d4fe080a79494abd37f0488a2ca7e6c3432",
+      "vout": 0,
+      "amount_bsty": "150.00000000",
+      "confirmations": 3870,
+      "address": "gbrt1qnzcxzaffwghasaycyl8sx09pj6weuh02t2a6r0",
+      "label": "savings",
+      "script_type": "p2wpkh",
+      "script_pubkey": "001498b0617529722fd8749827cf033ca1969d9e5dea",
+      "exposure": "MEDIUM",
+      "reasons": [
+        "public key is still hidden behind a hash, but 2 UTXOs share this address: spending one reveals the key for the rest, so sweep them in a single transaction"
+      ]
+    },
+    {
+      "txid": "3833e600c46c164d15cc534689661d18d7d761124735249f48daa148ea09d4da",
+      "vout": 0,
+      "amount_bsty": "100.00000000",
+      "confirmations": 4001,
+      "address": "gbrt1qnzcxzaffwghasaycyl8sx09pj6weuh02t2a6r0",
+      "label": "savings",
+      "script_type": "p2wpkh",
+      "script_pubkey": "001498b0617529722fd8749827cf033ca1969d9e5dea",
+      "exposure": "MEDIUM",
+      "reasons": [
+        "public key is still hidden behind a hash, but 2 UTXOs share this address: spending one reveals the key for the rest, so sweep them in a single transaction"
+      ]
+    },
+    {
+      "txid": "8dccb50badcf0a642897d0192672b80eacb78afd742d0577b61fbcdd8aa4b53c",
+      "vout": 0,
+      "amount_bsty": "4200.00000000",
+      "confirmations": 64,
+      "address": "2NAi8iUCzNMBa8tAyjLLgdmGZyW3ENvk9xC",
+      "label": "cold reserve (hashlock)",
+      "script_type": "p2sh",
+      "script_pubkey": "a914bf90f7c859cdf64aa43d616bd52d75f2018d1b5387",
+      "exposure": "LOW",
+      "reasons": [
+        "script is hidden behind a hash and has not been revealed"
+      ]
+    },
+    {
+      "txid": "446d49ba080ed44e84d9aea157eed8f6ddf17c4c580a494f2c56d5d2b1243806",
+      "vout": 0,
+      "amount_bsty": "2000.00000000",
+      "confirmations": 12,
+      "address": "mubfUX2SWsxMUktA54xcKJ16YhX32ZmdFg",
+      "label": "",
+      "script_type": "p2pkh",
+      "script_pubkey": "76a9149a75ccede5b3e1267ddf4c5040e3a159c3335ab488ac",
+      "exposure": "LOW",
+      "reasons": [
+        "public key is hidden behind a hash and has not been revealed"
+      ]
+    },
+    {
+      "txid": "351c73a99ffac1989b44398d27ee2ec27e0f33573bfef29fc2dbd619f00794bf",
+      "vout": 0,
+      "amount_bsty": "800.00000000",
+      "confirmations": 2230,
+      "address": "gbrt1qsv9gv7rzvsrnp9y64p34hx5cj902txl66snzp5thpp6pl987dc0q0c9hu3",
+      "label": "treasury 2-of-3",
+      "script_type": "p2wsh",
+      "script_pubkey": "0020830a867862640730949aa8635b9a98915ea59bfad42620d17708741f94fe6e1e",
+      "exposure": "LOW",
+      "reasons": [
+        "script is hidden behind a hash and has not been revealed"
+      ]
+    }
+  ]
+}
