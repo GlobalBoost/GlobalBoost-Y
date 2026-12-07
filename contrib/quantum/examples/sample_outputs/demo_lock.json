@@ -1,0 +1,32 @@
+{
+  "EXAMPLE_ONLY": "Sample data for documentation. These secrets and this key are PUBLIC. Never fund this address.",
+  "format": "bsty-simple-hashlock",
+  "version": 1,
+  "tool_version": "0.1.0",
+  "network": "regtest",
+  "created_utc": "2026-12-07T04:40:23Z",
+  "num_secrets": 4,
+  "commitments": [
+    "3be452e0f47d8a81349ab3b4a9d6021ffbacd573",
+    "c112af344e811238a5fd61e09a7f6fc0bf2bf4bf",
+    "9f5d9dcc7043f07827200996484a2c812ccec980",
+    "45cbea5de5afbcb94158fc11137e7c29b8ed2f98"
+  ],
+  "pubkey_hash": "22cacd3a355c1afe4dfe894278de7e7b1a49b81d",
+  "redeem_script_hex": "a9143be452e0f47d8a81349ab3b4a9d6021ffbacd57388a914c112af344e811238a5fd61e09a7f6fc0bf2bf4bf88a9149f5d9dcc7043f07827200996484a2c812ccec98088a91445cbea5de5afbcb94158fc11137e7c29b8ed2f988876a91422cacd3a355c1afe4dfe894278de7e7b1a49b81d88ac",
+  "redeem_script_asm": "OP_HASH160 3be452e0f47d8a81349ab3b4a9d6021ffbacd573 OP_EQUALVERIFY OP_HASH160 c112af344e811238a5fd61e09a7f6fc0bf2bf4bf OP_EQUALVERIFY OP_HASH160 9f5d9dcc7043f07827200996484a2c812ccec980 OP_EQUALVERIFY OP_HASH160 45cbea5de5afbcb94158fc11137e7c29b8ed2f98 OP_EQUALVERIFY OP_DUP OP_HASH160 22cacd3a355c1afe4dfe894278de7e7b1a49b81d OP_EQUALVERIFY OP_CHECKSIG",
+  "p2sh_address": "2NDP99hWRhZWscrK4Ps698q6AjU8MMGBk2F",
+  "p2sh_script_pubkey_hex": "a914dce1ce1a41a9078851b0123cde89aca68d250be687",
+  "bare_script_pubkey_hex": "a9143be452e0f47d8a81349ab3b4a9d6021ffbacd57388a914c112af344e811238a5fd61e09a7f6fc0bf2bf4bf88a9149f5d9dcc7043f07827200996484a2c812ccec98088a91445cbea5de5afbcb94158fc11137e7c29b8ed2f988876a91422cacd3a355c1afe4dfe894278de7e7b1a49b81d88ac",
+  "SENSITIVE": {
+    "WARNING": "Anyone holding these secrets AND the private key can spend. Keep offline. Never reuse.",
+    "secrets": [
+      "f7f1d857dc703505fd5c896bac1fbbccfd64bfb2c476fe1c34e8e6f9b3342292",
+      "f69c46600d988bc7e91799e87e10f156f3f9797a5209685b9025c92aff6ac09c",
+      "8a474626694cbb74d838a1dfdaae0a9a42b800be44a5ea9d0421c7123eca16ff",
+      "8919b50d83551ca626387cf36c23fa488f00c285c68a08c047def7c359b20fe3"
+    ],
+    "private_key_wif": "cVrpJKvAYoMSuvoLDNZFSTo2FfQ6BNye2vz4cR5RnsCu7Gf5QFwi",
+    "public_key": "026500b31838bd2f2e73666bfb38d0b755debc0a46ef8d1bcbf0b67f00f353324f"
+  }
+}

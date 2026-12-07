@@ -1,0 +1,84 @@
+$ python3 utxo_quantum_audit.py --regtest --rpcuser audit --rpcpassword audit
+GlobalBoost-Y (BSTY) UTXO quantum-exposure audit
+================================================
+Node          : 127.0.0.1:18443   chain: regtest   height: 512,000
+Source        : default wallet
+Generated     : 2026-12-07 04:43:03 UTC
+UTXOs audited : 10 (minimum confirmations: 1)
+History scan  : 14 wallet transactions inspected, 14 revealed public keys indexed
+
+Summary
+-------
+  Exposure    UTXOs                   BSTY   Share   Meaning
+  HIGH            5         6,635.50000000   47.8%   public key visible on-chain today
+  MEDIUM          2           250.00000000    1.8%   hash-protected, but the address holds several UTXOs
+  LOW             3         7,000.00000000   50.4%   hash-protected, single-use
+  TOTAL          10        13,885.50000000
+
+  Exposed at rest (HIGH)                :         6,635.50000000 BSTY   47.8%
+  Hash-protected at rest (MEDIUM + LOW) :         7,250.00000000 BSTY   52.2%
+
+By script type
+--------------
+  Type                     UTXOs                   BSTY   HIGH  MEDIUM    LOW
+  P2PK                         1         5,000.00000000      1       0      0
+  P2SH                         2         4,275.00000000      1       0      1
+  P2PKH                        2         3,250.50000000      1       0      1
+  P2WSH                        1           800.00000000      0       0      1
+  P2TR (Taproot)               1           300.00000000      1       0      0
+  P2WPKH                       2           250.00000000      0       2      0
+  bare multisig                1            10.00000000      1       0      0
+
+HIGH exposure UTXOs: public key visible on-chain today (5)
+----------------------------------------------------------
+    1.       5,000.00000000 BSTY   P2PK             (no address form)
+       outpoint: 767992575ce2ccec2ad379a9a884f0fcb914a583f6ed3dcaed5f11621e15c683:0   confirmations: 310,112
+       label   : early mining reward
+       reason  : P2PK: the public key is stored in the output script itself
+    2.       1,250.50000000 BSTY   P2PKH            mqjKSoac5UhiVmEsvarjRVW5xHWotoGEXy
+       outpoint: a45f37528bd61501a4efb253b006e46621c81d066e5485345fbd62d73c44e1f8:0   confirmations: 8,412
+       label   : donations
+       reason  : public key already revealed on-chain by an earlier spend (tx a8e2c57aa7a4...)
+    3.         300.00000000 BSTY   P2TR (Taproot)   gbrt1pdevyjd2cqurmczpmkhrr5c8yt3fmspf3z29yzf5fhkfxaw762wvqr9ect8
+       outpoint: 8ee32dec51e9dbfe2efacc91314aa802daa4e1b4f1ed1ebc4ff929c9a8a1d959:0   confirmations: 1,204
+       reason  : Taproot: the 32-byte output is itself a public key (key-path spendable)
+    4.          75.00000000 BSTY   P2SH             2N6pMjyMQfVX8QApFbsf6kNT1uT3W8pbdgw
+       outpoint: 04b01b302d9fe4620510991181ea7bec1cd44796449528426d7d8082a28e9109:0   confirmations: 950
+       reason  : public key of the wrapped P2WPKH already revealed on-chain (tx a1ac84831870...)
+    5.          10.00000000 BSTY   bare multisig    (no address form)
+       outpoint: d7b442af727e34d1488b7a5166c74837dbd971d2c3806ac624db4bf36719a794:0   confirmations: 77,001
+       reason  : bare multisig: all 2 public keys are stored in the output script
+
+MEDIUM exposure UTXOs: hash-protected, shared address (2)
+---------------------------------------------------------
+    1.         150.00000000 BSTY   P2WPKH           gbrt1qnzcxzaffwghasaycyl8sx09pj6weuh02t2a6r0
+       outpoint: c364eb6355a7b7b68b0b4072304e5d4fe080a79494abd37f0488a2ca7e6c3432:0   confirmations: 3,870
+       label   : savings
+       reason  : public key is still hidden behind a hash, but 2 UTXOs share this address: spending
+                 one reveals the key for the rest, so sweep them in a single transaction
+    2.         100.00000000 BSTY   P2WPKH           gbrt1qnzcxzaffwghasaycyl8sx09pj6weuh02t2a6r0
+       outpoint: 3833e600c46c164d15cc534689661d18d7d761124735249f48daa148ea09d4da:0   confirmations: 4,001
+       label   : savings
+       reason  : public key is still hidden behind a hash, but 2 UTXOs share this address: spending
+                 one reveals the key for the rest, so sweep them in a single transaction
+
+Recommended actions
+-------------------
+  1. Move HIGH-exposure coins first. Spending them reveals nothing that is not already public, and
+     the destination can be hash-protected: a fresh address that has never been used, or a
+     simple_hashlock.py lock.
+  2. Taproot (P2TR) addresses publish their key by design. For long-term holdings prefer hashed
+     address types, for example: globalboost-cli getnewaddress "" bech32
+  3. Sweep every MEDIUM address in ONE transaction that spends all of its UTXOs together. A partial
+     spend turns the remainder into HIGH exposure.
+  4. Never reuse addresses. Consider: globalboost-cli setwalletflag avoid_reuse true
+  5. Remember what LOW means: hash protection ends when you spend. Every current output type reveals
+     its public key in the spending transaction, which is exposed until it confirms. See README.md.
+
+Scope and limits
+----------------
+  * Read-only report. No keys were touched and nothing was signed or sent.
+  * Reveal detection covers transactions known to this wallet. A key published elsewhere
+    (another wallet, another chain, a signed message, a shared xpub) cannot be seen from here.
+  * Immature coinbase outputs and outputs locked with lockunspent are not listed by the node.
+  * Research and educational software. Not audited.

@@ -1,0 +1,28 @@
+$ python3 simple_hashlock.py selftest
+simple_hashlock.py 0.1.0 self-test
+  signing backend : coincurve (libsecp256k1)
+  RIPEMD-160      : hashlib (OpenSSL)
+  [ok] RIPEMD-160 pure Python, empty string
+  [ok] RIPEMD-160 pure Python, 'abc'
+  [ok] RIPEMD-160 pure Python, 80 digits (multi-block)
+  [ok] RIPEMD-160 active backend agrees with pure Python
+  [ok] secp256k1 generator
+  [ok] HASH160 of generator pubkey
+  [ok] Base58Check round trip (Bitcoin vector)
+  [ok] Bech32 encode (BIP 173 vector)
+  [ok] Bech32 decode round trip
+  [ok] RFC 6979 deterministic signature (pure Python)
+  [ok] RFC 6979 deterministic signature (active backend)
+  [ok] ECDSA verify accepts a valid signature
+  [ok] ECDSA verify rejects a wrong digest
+  [ok] lock file JSON round trip
+  [ok] redeem script template parses back
+  [ok] spend verifies locally
+  [ok] transaction serialization round trip
+  [ok] tampered output is rejected
+  [ok] wrong secret is rejected
+  [ok] secrets in the wrong order are rejected
+  [ok] signature from a different key is rejected
+  [ok] python-bitcoinlib VerifyScript accepts the spend (independent interpreter)
+
+All self-tests passed.

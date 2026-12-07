@@ -1,0 +1,40 @@
+$ python3 simple_hashlock.py spend --lock-file demo_lock.json --tx-file unsigned_tx.hex --input-amount 10 --output signed_tx.hex
+==============================================================================
+GlobalBoost-Y (BSTY) simple hashlock spend    network: regtest
+==============================================================================
+
+Transaction
+  txid     : 6c8a444bc59b5b02524cb8cd109a1fbdad6f40dcce8dc78f0d32819dac3ff1d3
+  version  : 2    locktime: 0    size: 441 bytes (441 vB)
+  input  0 : f0a5b0a4c4db3d109c843a6ed82890e33bb884a1fa3d817acd0097b3174ce13c:0  sequence=0xffffffff  (hashlock input, signed by this tool)
+  output 0 :         9.99990000 BSTY  ->  gbrt1qvhn4zavp9e84lx44rr38jnadyptprxygyh8yq5
+  total out: 9.99990000 BSTY
+  fee      : 0.00010000 BSTY (22.7 sat/vB)
+
+scriptSig for input 0 (357 bytes)
+  layout : <signature> <pubkey> <secret_4> <secret_3> <secret_2> <secret_1> <redeemScript>
+  hex    : 47304402207a7196c900718260b6356b540e1a792c8fff0bcbe301172dfecaae17462acb12022049852f63d71ba3dc8a48662498078790a9983b2478997ab3051d378233cdfbc00121026500b31838bd2f2e73666bfb38d0b755debc0a46ef8d1bcbf0b67f00f353324f208919b50d83551ca626387cf36c23fa488f00c285c68a08c047def7c359b20fe3208a474626694cbb74d838a1dfdaae0a9a42b800be44a5ea9d0421c7123eca16ff20f69c46600d988bc7e91799e87e10f156f3f9797a5209685b9025c92aff6ac09c20f7f1d857dc703505fd5c896bac1fbbccfd64bfb2c476fe1c34e8e6f9b33422924c75a9143be452e0f47d8a81349ab3b4a9d6021ffbacd57388a914c112af344e811238a5fd61e09a7f6fc0bf2bf4bf88a9149f5d9dcc7043f07827200996484a2c812ccec98088a91445cbea5de5afbcb94158fc11137e7c29b8ed2f988876a91422cacd3a355c1afe4dfe894278de7e7b1a49b81d88ac
+  asm    : 304402207a7196c900718260b6356b540e1a792c8fff0bcbe301172dfecaae17462acb12022049852f63d71ba3dc8a48662498078790a9983b2478997ab3051d378233cdfbc001 026500b31838bd2f2e73666bfb38d0b755debc0a46ef8d1bcbf0b67f00f353324f 8919b50d83551ca626387cf36c23fa488f00c285c68a08c047def7c359b20fe3 8a474626694cbb74d838a1dfdaae0a9a42b800be44a5ea9d0421c7123eca16ff f69c46600d988bc7e91799e87e10f156f3f9797a5209685b9025c92aff6ac09c f7f1d857dc703505fd5c896bac1fbbccfd64bfb2c476fe1c34e8e6f9b3342292 a9143be452e0f47d8a81349ab3b4a9d6021ffbacd57388a914c112af344e811238a5fd61e09a7f6fc0bf2bf4bf88a9149f5d9dcc7043f07827200996484a2c812ccec98088a91445cbea5de5afbcb94158fc11137e7c29b8ed2f988876a91422cacd3a355c1afe4dfe894278de7e7b1a49b81d88ac
+
+Local verification : PASSED for input(s) 0
+                     (secrets match commitments, key matches hash, ECDSA signature valid,
+                      push-only scriptSig, strict DER, low S, SIGHASH_ALL, clean stack)
+Signing backend    : coincurve (libsecp256k1)
+
+Signed transaction (hex)
+  02000000013ce14c17b39700cd7a813dfaa184b83be39028d86e3a849c103ddbc4a4b0a5f000000000fd650147304402207a7196c900718260b6356b540e1a792c8fff0bcbe301172dfecaae17462acb12022049852f63d71ba3dc8a48662498078790a9983b2478997ab3051d378233cdfbc00121026500b31838bd2f2e73666bfb38d0b755debc0a46ef8d1bcbf0b67f00f353324f208919b50d83551ca626387cf36c23fa488f00c285c68a08c047def7c359b20fe3208a474626694cbb74d838a1dfdaae0a9a42b800be44a5ea9d0421c7123eca16ff20f69c46600d988bc7e91799e87e10f156f3f9797a5209685b9025c92aff6ac09c20f7f1d857dc703505fd5c896bac1fbbccfd64bfb2c476fe1c34e8e6f9b33422924c75a9143be452e0f47d8a81349ab3b4a9d6021ffbacd57388a914c112af344e811238a5fd61e09a7f6fc0bf2bf4bf88a9149f5d9dcc7043f07827200996484a2c812ccec98088a91445cbea5de5afbcb94158fc11137e7c29b8ed2f988876a91422cacd3a355c1afe4dfe894278de7e7b1a49b81d88acffffffff01f0a29a3b0000000016001465e75175812e4f5f9ab518e2794fad205611988800000000
+  (also written to signed_tx.hex)
+
+BEFORE YOU BROADCAST
+  * Check every output above. SIGHASH_ALL commits to all of them.
+  * Broadcasting publishes all secrets and the public key. This lock is now
+    single-use: never fund 2NDP99hWRhZWscrK4Ps698q6AjU8MMGBk2F again.
+  * Until the transaction confirms, an attacker able to derive the private key
+    from the revealed public key could race it. Keep it non-replaceable, use a
+    fee that confirms in the next block, or give the raw transaction directly
+    to a trusted miner.
+  * Send the proceeds to a fresh, never-used address (or a new hashlock).
+
+Next steps
+  1. Dry run  : globalboost-cli -regtest testmempoolaccept '["<signed hex>"]'
+  2. Broadcast: globalboost-cli -regtest sendrawtransaction <signed hex>

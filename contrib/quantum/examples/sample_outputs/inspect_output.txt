@@ -1,0 +1,16 @@
+$ python3 simple_hashlock.py inspect --lock-file demo_lock.json
+network            : regtest
+created            : 2026-12-07T04:40:23Z
+secrets required   : 4
+redeem script hex  : a9143be452e0f47d8a81349ab3b4a9d6021ffbacd57388a914c112af344e811238a5fd61e09a7f6fc0bf2bf4bf88a9149f5d9dcc7043f07827200996484a2c812ccec98088a91445cbea5de5afbcb94158fc11137e7c29b8ed2f988876a91422cacd3a355c1afe4dfe894278de7e7b1a49b81d88ac
+redeem script asm  : OP_HASH160 3be452e0f47d8a81349ab3b4a9d6021ffbacd573 OP_EQUALVERIFY OP_HASH160 c112af344e811238a5fd61e09a7f6fc0bf2bf4bf OP_EQUALVERIFY OP_HASH160 9f5d9dcc7043f07827200996484a2c812ccec980 OP_EQUALVERIFY OP_HASH160 45cbea5de5afbcb94158fc11137e7c29b8ed2f98 OP_EQUALVERIFY OP_DUP OP_HASH160 22cacd3a355c1afe4dfe894278de7e7b1a49b81d OP_EQUALVERIFY OP_CHECKSIG
+redeem script size : 117 bytes
+P2SH address       : 2NDP99hWRhZWscrK4Ps698q6AjU8MMGBk2F
+scriptPubKey (hex) : a914dce1ce1a41a9078851b0123cde89aca68d250be687
+commitment  1      : 3be452e0f47d8a81349ab3b4a9d6021ffbacd573
+commitment  2      : c112af344e811238a5fd61e09a7f6fc0bf2bf4bf
+commitment  3      : 9f5d9dcc7043f07827200996484a2c812ccec980
+commitment  4      : 45cbea5de5afbcb94158fc11137e7c29b8ed2f98
+pubkey hash        : 22cacd3a355c1afe4dfe894278de7e7b1a49b81d  (as P2PKH: migvDUz135fFJtSL8gZ5xy76D24tYrb3g1)
+secrets in file    : yes, all match their commitments
+private key in file: yes, matches the public key hash
