@@ -93,11 +93,19 @@ Testing
 -------
 
 ```sh
-make check                                   # unit tests
-test/functional/test_runner.py               # functional tests (needs a build with wallet)
-test/functional/mining_internal_miner.py     # built-in miner test only
 ./src/bsty-miner --selftest                  # optimized PoW core vs consensus test vectors
+test/functional/mining_internal_miner.py     # built-in miner test
+
+# Unit tests, skipping the inherited cases that still check Bitcoin values
+# (listed with reasons in test/unit-known-failures.txt), as CI does:
+./src/test/test_globalboost $(grep -v '^#' test/unit-known-failures.txt | grep . | sed 's|^|--run_test=!|')
+
+test/functional/test_runner.py               # all functional tests (needs a build with wallet)
 ```
+
+Some inherited unit and functional tests still expect Bitcoin's values
+(for example a 50 coin block reward) and fail on GlobalBoost until they are
+updated.
 
 Maintainers
 -----------

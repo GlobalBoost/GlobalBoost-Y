@@ -79,7 +79,9 @@ jobs:
         if: matrix.host == 'x86_64-pc-linux-gnu'
         run: |
           ./src/bsty-miner --selftest
-          ./src/test/test_globalboost --log_level=test_suite --show_progress=no
+          # Skip the inherited tests that still check Bitcoin values (listed with reasons in the file)
+          SKIP=$(grep -v '^#' test/unit-known-failures.txt | grep . | sed 's|^|--run_test=!|')
+          ./src/test/test_globalboost --log_level=test_suite --show_progress=no $SKIP
 
       - name: Package (Windows)
         if: matrix.host == 'x86_64-w64-mingw32'

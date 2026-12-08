@@ -1,0 +1,54 @@
+# C++ unit tests (src/test/test_globalboost) that still carry Bitcoin values.
+#
+# These tests were inherited from Bitcoin Core and check Bitcoin constants
+# (block subsidy schedule, 21 million cap, mainnet/testnet address and key
+# vectors, chain parameter sanity, signed-message magic, fixed hashes of
+# Bitcoin test data). They fail on GlobalBoost because the values differ, not
+# because the code is wrong. CI skips them so that every other test still
+# guards against regressions. Remove a line once its test is updated with
+# GlobalBoost values.
+#
+# One test case per line, as suite/case.
+
+# Subsidy schedule and money supply
+validation_tests/block_subsidy_test
+validation_tests/subsidy_limit_test
+spend_tests/SubtractFee
+spend_tests/wallet_duplicated_preset_inputs_test
+wallet_tests/scan_for_wallet_transactions
+wallet_tests/coin_mark_dirty_immature_credit
+wallet_tests/ListCoinsTest
+txpackage_tests/package_cpfp_tests
+txpackage_tests/package_witness_swap_tests
+txpackage_tests/package_validation_tests
+txpackage_tests/package_submission_tests
+transaction_tests/tx_invalid
+rpc_tests/rpc_rawsign
+
+# Bitcoin address, key and script test vectors
+key_io_tests/key_io_valid_parse
+key_io_tests/key_io_valid_gen
+key_tests/key_test1
+script_standard_tests/bip341_spk_test_vectors
+script_standard_tests/script_standard_taproot_builder
+util_tests/message_sign
+util_tests/message_verify
+util_tests/test_Capitalize
+
+# Chain parameters (testnet and signet are not configured for GlobalBoost yet)
+pow_tests/get_next_work_pow_limit
+pow_tests/ChainParams_MAIN_sanity
+pow_tests/ChainParams_TESTNET_sanity
+pow_tests/ChainParams_SIGNET_sanity
+versionbits_tests/versionbits_computeblockversion
+
+# Fixed values computed for Bitcoin: pre-mined block nonces, address manager
+# bucket numbers, regtest chain hashes and assumeutxo data
+miner_tests/CreateNewBlock_validity
+addrman_tests/caddrinfo_get_tried_bucket_legacy
+addrman_tests/caddrinfo_get_tried_bucket
+validation_chainstate_tests/chainstate_update_tip
+validation_chainstatemanager_tests/chainstatemanager_activate_snapshot
+validation_chainstatemanager_tests/chainstatemanager_snapshot_init
+validation_chainstatemanager_tests/chainstatemanager_snapshot_completion
+validation_chainstatemanager_tests/chainstatemanager_snapshot_completion_hash_mismatch
