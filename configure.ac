@@ -326,6 +326,12 @@ AC_ARG_ENABLE([werror],
     [enable_werror=$enableval],
     [enable_werror=no])
 
+AC_ARG_ENABLE([bsty-miner],
+  [AS_HELP_STRING([--disable-bsty-miner],
+  [do not build bsty-miner, the stratum pool mining client used by the wallet's Mining page (default is to build it)])],
+  [build_bsty_miner=$enableval],
+  [build_bsty_miner=yes])
+
 AC_ARG_ENABLE([external-signer],
     [AS_HELP_STRING([--enable-external-signer],[compile external signer support (default is auto, requires Boost::Process)])],
     [use_external_signer=$enableval],
@@ -1882,6 +1888,18 @@ AM_CONDITIONAL([ENABLE_AVX2], [test "$enable_avx2" = "yes"])
 AM_CONDITIONAL([ENABLE_X86_SHANI], [test "$enable_x86_shani" = "yes"])
 AM_CONDITIONAL([ENABLE_ARM_CRC], [test "$enable_arm_crc" = "yes"])
 AM_CONDITIONAL([ENABLE_ARM_SHANI], [test "$enable_arm_shani" = "yes"])
+dnl Optimized BSTY proof-of-work core used by the built-in miner and bsty-miner:
+dnl every SIMD code path for the target CPU family is compiled and the best one
+dnl is picked at run time.
+case $host_cpu in
+  x86_64|amd64) bsty_arch=x86_64 ;;
+  aarch64|arm64) bsty_arch=arm64 ;;
+  *) bsty_arch=other ;;
+esac
+AM_CONDITIONAL([BSTY_ARCH_X86_64], [test "$bsty_arch" = "x86_64"])
+AM_CONDITIONAL([BSTY_ARCH_ARM64], [test "$bsty_arch" = "arm64"])
+AM_CONDITIONAL([BSTY_ARCH_OTHER], [test "$bsty_arch" = "other"])
+AM_CONDITIONAL([BUILD_BSTY_MINER], [test "$build_bsty_miner" = "yes"])
 AM_CONDITIONAL([USE_ASM], [test "$use_asm" = "yes"])
 AM_CONDITIONAL([WORDS_BIGENDIAN], [test "$ac_cv_c_bigendian" = "yes"])
 AM_CONDITIONAL([USE_NATPMP], [test "$use_natpmp" = "yes"])
@@ -2018,6 +2036,7 @@ if test $globalboost_enable_qt != "no"; then
     echo "    with qr       = $use_qr"
 fi
 echo "  with zmq        = $use_zmq"
+echo "  with bsty-miner = $build_bsty_miner (PoW core: $bsty_arch)"
 if test $enable_fuzz = "no"; then
     echo "  with test       = $use_tests"
 else

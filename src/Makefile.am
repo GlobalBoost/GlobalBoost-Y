@@ -68,6 +68,32 @@ LIBGLOBALBOOST_CRYPTO += $(LIBGLOBALBOOST_CRYPTO_ARM_SHANI)
 endif
 noinst_LTLIBRARIES += $(LIBGLOBALBOOST_CRYPTO)
 
+# Optimized BSTY proof-of-work core (built-in miner and bsty-miner). One
+# library per SIMD code path, picked at run time. Link order matters for the
+# static convenience libraries: dispatcher, variants, hardware SHA, SHA-256.
+LIBGLOBALBOOST_BSTY = crypto/libglobalboost_bsty_base.la
+if BSTY_ARCH_X86_64
+BSTY_HAVE_DEFS = -DBSTY_HAVE_SSE2 -DBSTY_HAVE_AVX -DBSTY_HAVE_XOP -DBSTY_HAVE_AVX512VL -DBSTY_HAVE_GENERIC -DBSTY_HAVE_SHA_HW
+BSTY_SHA_HW_CFLAGS = -msha -mssse3 -msse4.1
+BSTY_SHA_HW_CPPFLAGS = -DBSTY_SHA_NI
+LIBGLOBALBOOST_BSTY += crypto/libglobalboost_bsty_sse2.la crypto/libglobalboost_bsty_avx.la
+LIBGLOBALBOOST_BSTY += crypto/libglobalboost_bsty_xop.la crypto/libglobalboost_bsty_avx512vl.la
+LIBGLOBALBOOST_BSTY += crypto/libglobalboost_bsty_generic.la crypto/libglobalboost_bsty_shahw.la
+endif
+if BSTY_ARCH_ARM64
+BSTY_HAVE_DEFS = -DBSTY_HAVE_NEON -DBSTY_HAVE_GENERIC -DBSTY_HAVE_SHA_HW
+BSTY_SHA_HW_CFLAGS = -march=armv8-a+crypto
+BSTY_SHA_HW_CPPFLAGS = -DBSTY_SHA_ARM
+LIBGLOBALBOOST_BSTY += crypto/libglobalboost_bsty_neon.la crypto/libglobalboost_bsty_generic.la
+LIBGLOBALBOOST_BSTY += crypto/libglobalboost_bsty_shahw.la
+endif
+if BSTY_ARCH_OTHER
+BSTY_HAVE_DEFS = -DBSTY_HAVE_GENERIC
+LIBGLOBALBOOST_BSTY += crypto/libglobalboost_bsty_generic.la
+endif
+LIBGLOBALBOOST_BSTY += crypto/libglobalboost_bsty_sha.la
+LIBGLOBALBOOST_CRYPTO += $(LIBGLOBALBOOST_BSTY)
+
 $(LIBSECP256K1): $(wildcard secp256k1/src/*.h) $(wildcard secp256k1/src/*.c) $(wildcard secp256k1/include/*)
 	$(AM_V_at)$(MAKE) $(AM_MAKEFLAGS) -C $(@D) $(@F)
 
@@ -612,6 +638,55 @@ crypto_libglobalboost_crypto_arm_shani_la_CPPFLAGS += -DENABLE_ARM_SHANI
 crypto_libglobalboost_crypto_arm_shani_la_SOURCES = crypto/sha256_arm_shani.cpp
 #
 
+# BSTY PoW core (see LIBGLOBALBOOST_BSTY above and crypto/bsty/README.md)
+BSTY_CPPFLAGS = -I$(srcdir)/crypto/bsty -include $(srcdir)/crypto/bsty/bsty_symbols.h
+BSTY_CFLAGS = $(PIE_FLAGS) -static -fomit-frame-pointer -Wno-cpp
+
+crypto_libglobalboost_bsty_base_la_LDFLAGS = $(AM_LDFLAGS) -static
+crypto_libglobalboost_bsty_base_la_CPPFLAGS = $(BSTY_CPPFLAGS) $(BSTY_HAVE_DEFS)
+crypto_libglobalboost_bsty_base_la_CFLAGS = $(BSTY_CFLAGS)
+crypto_libglobalboost_bsty_base_la_SOURCES = crypto/bsty/bsty_hash.c
+
+crypto_libglobalboost_bsty_sha_la_LDFLAGS = $(AM_LDFLAGS) -static
+crypto_libglobalboost_bsty_sha_la_CPPFLAGS = $(BSTY_CPPFLAGS)
+crypto_libglobalboost_bsty_sha_la_CFLAGS = $(BSTY_CFLAGS)
+crypto_libglobalboost_bsty_sha_la_SOURCES = crypto/bsty/yespower/sha256.c
+
+crypto_libglobalboost_bsty_shahw_la_LDFLAGS = $(AM_LDFLAGS) -static
+crypto_libglobalboost_bsty_shahw_la_CPPFLAGS = $(BSTY_CPPFLAGS) $(BSTY_SHA_HW_CPPFLAGS)
+crypto_libglobalboost_bsty_shahw_la_CFLAGS = $(BSTY_CFLAGS) $(BSTY_SHA_HW_CFLAGS)
+crypto_libglobalboost_bsty_shahw_la_SOURCES = crypto/bsty/bsty_sha_hw.c
+
+crypto_libglobalboost_bsty_sse2_la_LDFLAGS = $(AM_LDFLAGS) -static
+crypto_libglobalboost_bsty_sse2_la_CPPFLAGS = $(BSTY_CPPFLAGS) -DBSTY_VARIANT=sse2
+crypto_libglobalboost_bsty_sse2_la_CFLAGS = $(BSTY_CFLAGS) -msse2
+crypto_libglobalboost_bsty_sse2_la_SOURCES = crypto/bsty/bsty_core.c
+
+crypto_libglobalboost_bsty_avx_la_LDFLAGS = $(AM_LDFLAGS) -static
+crypto_libglobalboost_bsty_avx_la_CPPFLAGS = $(BSTY_CPPFLAGS) -DBSTY_VARIANT=avx
+crypto_libglobalboost_bsty_avx_la_CFLAGS = $(BSTY_CFLAGS) -mavx
+crypto_libglobalboost_bsty_avx_la_SOURCES = crypto/bsty/bsty_core.c
+
+crypto_libglobalboost_bsty_xop_la_LDFLAGS = $(AM_LDFLAGS) -static
+crypto_libglobalboost_bsty_xop_la_CPPFLAGS = $(BSTY_CPPFLAGS) -DBSTY_VARIANT=xop
+crypto_libglobalboost_bsty_xop_la_CFLAGS = $(BSTY_CFLAGS) -mxop
+crypto_libglobalboost_bsty_xop_la_SOURCES = crypto/bsty/bsty_core.c
+
+crypto_libglobalboost_bsty_avx512vl_la_LDFLAGS = $(AM_LDFLAGS) -static
+crypto_libglobalboost_bsty_avx512vl_la_CPPFLAGS = $(BSTY_CPPFLAGS) -DBSTY_VARIANT=avx512vl
+crypto_libglobalboost_bsty_avx512vl_la_CFLAGS = $(BSTY_CFLAGS) -mavx512f -mavx512vl
+crypto_libglobalboost_bsty_avx512vl_la_SOURCES = crypto/bsty/bsty_core.c
+
+crypto_libglobalboost_bsty_neon_la_LDFLAGS = $(AM_LDFLAGS) -static
+crypto_libglobalboost_bsty_neon_la_CPPFLAGS = $(BSTY_CPPFLAGS) -DBSTY_VARIANT=neon -DBSTY_USE_SSE2NEON -I$(srcdir)/crypto/bsty/neon_shim
+crypto_libglobalboost_bsty_neon_la_CFLAGS = $(BSTY_CFLAGS)
+crypto_libglobalboost_bsty_neon_la_SOURCES = crypto/bsty/bsty_core.c
+
+crypto_libglobalboost_bsty_generic_la_LDFLAGS = $(AM_LDFLAGS) -static
+crypto_libglobalboost_bsty_generic_la_CPPFLAGS = $(BSTY_CPPFLAGS) -DBSTY_VARIANT=generic -U__SSE2__ -U__SSE__
+crypto_libglobalboost_bsty_generic_la_CFLAGS = $(BSTY_CFLAGS)
+crypto_libglobalboost_bsty_generic_la_SOURCES = crypto/bsty/bsty_core.c
+
 # consensus #
 libglobalboost_consensus_a_CPPFLAGS = $(AM_CPPFLAGS) $(GLOBALBOOST_INCLUDES)
 libglobalboost_consensus_a_CXXFLAGS = $(AM_CXXFLAGS) $(PIE_FLAGS)
@@ -791,6 +866,26 @@ globalboost_node_CPPFLAGS = $(globalboost_bin_cppflags)
 globalboost_node_CXXFLAGS = $(globalboost_bin_cxxflags)
 globalboost_node_LDFLAGS = $(globalboost_bin_ldflags)
 globalboost_node_LDADD = $(LIBGLOBALBOOST_NODE) $(globalboost_bin_ldadd) $(LIBGLOBALBOOST_IPC) $(LIBMULTIPROCESS_LIBS)
+
+# bsty-miner: stratum pool mining client (run by the wallet's Mining page) #
+if BUILD_BSTY_MINER
+bin_PROGRAMS += bsty-miner
+endif
+bsty_miner_SOURCES = \
+  bstyminer/main.c \
+  bstyminer/stratum.c \
+  bstyminer/net.c \
+  bstyminer/cpu.c \
+  bstyminer/util.c \
+  bstyminer/cJSON.c
+bsty_miner_CPPFLAGS = $(BSTY_CPPFLAGS) -I$(srcdir)/bstyminer
+bsty_miner_CFLAGS = $(PIE_FLAGS)
+bsty_miner_LDFLAGS = $(RELDFLAGS) $(AM_LDFLAGS) $(LIBTOOL_APP_LDFLAGS) $(PTHREAD_FLAGS)
+bsty_miner_LDADD = $(LIBGLOBALBOOST_BSTY) -lm
+if TARGET_WINDOWS
+bsty_miner_LDADD += -lws2_32
+endif
+#
 
 # globalboost-cli binary #
 globalboost_cli_SOURCES = globalboost-cli.cpp
@@ -1039,7 +1134,29 @@ CLEANFILES += wallet/test/*.gcda wallet/test/*.gcno
 CLEANFILES += zmq/*.gcda zmq/*.gcno
 CLEANFILES += obj/build.h
 
-EXTRA_DIST = $(CTAES_DIST) $(YESCRYPT_DIST)
+BSTY_DIST = \
+  crypto/bsty/README.md \
+  crypto/bsty/bsty_hash.h \
+  crypto/bsty/bsty_symbols.h \
+  crypto/bsty/bsty_vectors.h \
+  crypto/bsty/sse2neon.h \
+  crypto/bsty/neon_shim/emmintrin.h \
+  crypto/bsty/yespower/LOCAL_CHANGES \
+  crypto/bsty/yespower/UPSTREAM_COMMIT \
+  crypto/bsty/yespower/insecure_memzero.h \
+  crypto/bsty/yespower/sha256.h \
+  crypto/bsty/yespower/sysendian.h \
+  crypto/bsty/yespower/yespower-opt.c \
+  crypto/bsty/yespower/yespower-platform.c \
+  crypto/bsty/yespower/yespower.h \
+  bstyminer/cJSON-LICENSE \
+  bstyminer/cJSON.h \
+  bstyminer/cpu.h \
+  bstyminer/miner.h \
+  bstyminer/net.h \
+  bstyminer/util.h
+
+EXTRA_DIST = $(CTAES_DIST) $(YESCRYPT_DIST) $(BSTY_DIST)
 
 
 config/globalboost-config.h: config/stamp-h1

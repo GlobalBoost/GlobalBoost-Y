@@ -1,0 +1,15 @@
+Vendored from https://github.com/openwall/yespower at commit
+1977c283bc43eed5a2c2579e02d6d996e49866b0
+
+All files are byte-identical to upstream except sha256.c, which has two
+hunks marked "BSTY-MINER LOCAL CHANGE":
+
+  1. a global function pointer, bsty_sha256_hw_compress
+  2. at the top of SHA256_Transform(): if that pointer is set, call it
+     (SHA-NI or ARMv8 SHA2 block compression) instead of the C rounds
+
+The hardware path is cross-checked against scalar SHA-256 before it is
+enabled (src/core/bsty_sha_hw.c), and the whole BSTY hash is re-checked
+against the wallet's test vectors at startup. Verify with:
+
+  diff -r <upstream checkout> src/core/yespower

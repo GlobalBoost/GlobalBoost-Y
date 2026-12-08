@@ -26,6 +26,7 @@ GLOBALBOOST_QT_BIN=$(top_builddir)/src/qt/$(GLOBALBOOST_GUI_NAME)$(EXEEXT)
 GLOBALBOOST_TEST_BIN=$(top_builddir)/src/test/$(GLOBALBOOST_TEST_NAME)$(EXEEXT)
 GLOBALBOOST_CLI_BIN=$(top_builddir)/src/$(GLOBALBOOST_CLI_NAME)$(EXEEXT)
 GLOBALBOOST_TX_BIN=$(top_builddir)/src/$(GLOBALBOOST_TX_NAME)$(EXEEXT)
+BSTY_MINER_BIN=$(top_builddir)/src/bsty-miner$(EXEEXT)
 GLOBALBOOST_UTIL_BIN=$(top_builddir)/src/$(GLOBALBOOST_UTIL_NAME)$(EXEEXT)
 GLOBALBOOST_WALLET_BIN=$(top_builddir)/src/$(GLOBALBOOST_WALLET_TOOL_NAME)$(EXEEXT)
 GLOBALBOOST_NODE_BIN=$(top_builddir)/src/$(GLOBALBOOST_MP_NODE_NAME)$(EXEEXT)
@@ -84,6 +85,7 @@ $(GLOBALBOOST_WIN_INSTALLER): all-recursive
 	STRIPPROG="$(STRIP)" $(INSTALL_STRIP_PROGRAM) $(GLOBALBOOST_TX_BIN) $(top_builddir)/release
 	STRIPPROG="$(STRIP)" $(INSTALL_STRIP_PROGRAM) $(GLOBALBOOST_WALLET_BIN) $(top_builddir)/release
 	STRIPPROG="$(STRIP)" $(INSTALL_STRIP_PROGRAM) $(GLOBALBOOST_UTIL_BIN) $(top_builddir)/release
+	STRIPPROG="$(STRIP)" $(INSTALL_STRIP_PROGRAM) $(BSTY_MINER_BIN) $(top_builddir)/release
 	@test -f $(MAKENSIS) && echo 'OutFile "$@"' | cat $(top_builddir)/share/setup.nsi - | $(MAKENSIS) -V2 - || \
 	  echo error: could not build $@
 	@echo built $@
@@ -153,6 +155,9 @@ $(GLOBALBOOST_CLI_BIN): FORCE
 	$(MAKE) -C src $(@F)
 
 $(GLOBALBOOST_TX_BIN): FORCE
+	$(MAKE) -C src $(@F)
+
+$(BSTY_MINER_BIN): FORCE
 	$(MAKE) -C src $(@F)
 
 $(GLOBALBOOST_UTIL_BIN): FORCE
