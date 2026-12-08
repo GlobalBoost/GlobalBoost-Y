@@ -18,6 +18,9 @@
 #include <noui.h>
 #include <qt/globalboostgui.h>
 #include <qt/clientmodel.h>
+#ifdef ENABLE_WALLET
+#include <qt/miningpage.h>
+#endif
 #include <qt/guiconstants.h>
 #include <qt/guiutil.h>
 #include <qt/initexecutor.h>
@@ -371,6 +374,10 @@ void GlobalBoostApplication::requestShutdown()
     node().startShutdown();
     // Unsetting the client model can cause the current thread to wait for node
     // to complete an operation, like wait for a RPC execution to complete.
+#ifdef ENABLE_WALLET
+    // Stop pool mining and the Mining page's RPC thread before the node goes away.
+    MiningController::shutdownInstance();
+#endif
     window->setClientModel(nullptr);
     pollShutdownTimer->stop();
 

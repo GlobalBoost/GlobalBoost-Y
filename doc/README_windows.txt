@@ -18,6 +18,12 @@ However, it downloads and stores the entire history of GlobalBoost transactions;
 depending on the speed of your computer and network connection, the synchronization
 process can take anywhere from a few hours to a day or more.
 
-See the globalboost wiki at:
-  https://en.globalboost.it/wiki/Main_Page
-for more help and information.
+Mining
+------
+Open the Mining tab to mine BSTY with this computer: solo (block rewards go
+straight to your wallet) or with a pool (uses bsty-miner.exe, installed next
+to globalboost-qt.exe). See doc/mining.md in the source code for details.
+
+More information:
+  https://globalboost.ai
+  https://github.com/GlobalBoost/GlobalBoost-Y

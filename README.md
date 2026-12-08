@@ -1,78 +1,127 @@
-GlobalBoost Core integration/staging tree
-=====================================
+<p align="center">
+  <img src="doc/images/globalboost-logo.png" alt="GlobalBoost" width="420">
+</p>
 
-https://globalboostcore.org
+GlobalBoost Core (BSTY)
+=======================
 
-For an immediately usable, binary version of the GlobalBoost Core software, see
-https://globalboostcore.org/en/download/.
+GlobalBoost Core is the full-node wallet for **GlobalBoost-Y (BSTY)**, a
+proof-of-work cryptocurrency running since 2014 with yescrypt mining,
+SegWit and Taproot. It downloads and fully validates every block and
+transaction, keeps your keys on your own computer, and, starting with
+25.1.0, **lets you mine BSTY straight from the wallet**.
 
-What is GlobalBoost Core?
----------------------
+- Website: https://globalboost.ai
+- Downloads: [GitHub Releases](https://github.com/GlobalBoost/GlobalBoost-Y/releases)
+- Standalone CPU miner: [bsty-miner](https://github.com/GlobalBoost/bsty-miner)
 
-GlobalBoost Core connects to the GlobalBoost peer-to-peer network to download and fully
-validate blocks and transactions. It also includes a wallet and graphical user
-interface, which can be optionally built.
+What's new in 25.1.0
+--------------------
 
-Further information about GlobalBoost Core is available in the [doc folder](/doc).
+- **Mining tab in the wallet.** Solo mine whole blocks to your own wallet,
+  or join a pool, with your CPU. Choose the number of threads, mine only
+  while the computer is idle (Windows), and start automatically when the
+  wallet opens. See [doc/mining.md](doc/mining.md).
+- **Optimized miner built in.** The wallet uses the same optimized
+  yescrypt core as bsty-miner (SSE2/AVX/AVX-512/NEON, hardware SHA-256,
+  huge pages), about 10% faster than the classic yescrypt code. Every block
+  it finds is re-checked with the consensus code before it is submitted.
+- **New RPCs:** `setgenerate`, `getgenerate`, and miner status in
+  `getmininginfo`; daemon options `-gen`, `-genproclimit`, `-miningaddress`.
+- **New GlobalBoost branding** across the app, installer and icons.
+- **Bitcoin Core 25.1 and 25.2 fixes**, including protection against
+  mutated blocks, an RPC crash fix, a wallet use-after-free fix and a
+  GUI crash fix. See [doc/release-notes.md](doc/release-notes.md).
+- **Build fixes:** the source builds again out of the box (script
+  permissions, dependency download mirrors), and GitHub Actions now builds
+  the Windows installer and Linux binaries for every release.
 
-License
+Mining from the wallet
+----------------------
+
+1. Open the **Mining** tab.
+2. Pick **Solo** (block rewards go straight to this wallet) or **Pool**
+   (enter the pool address from your pool's "getting started" page).
+3. Choose how many CPU threads to use and click **New address** for the
+   payout address.
+4. Click **Start mining**.
+
+From the command line or `globalboost-cli`:
+
+```sh
+globalboost-cli setgenerate true 4 "$(globalboost-cli getnewaddress)"   # 4 threads
+globalboost-cli getmininginfo                                            # status
+globalboost-cli setgenerate false                                        # stop
+globalboostd -gen -genproclimit=4 -miningaddress=<your address>          # mine from startup
+```
+
+Solo mining waits until the node is connected and synced. Mined coins can
+be spent after 100 confirmations.
+
+Network
 -------
 
-GlobalBoost Core is released under the terms of the MIT license. See [COPYING](COPYING) for more
-information or see https://opensource.org/licenses/MIT.
+| | Mainnet |
+|---|---|
+| P2P port | 8226 |
+| RPC port | 8225 |
+| Target block time | 10 minutes |
+| Block reward halving | every 240,000 blocks |
+| Proof of work | yescrypt (N=2048, r=8, GlobalBoost personalization) |
+| Addresses | `gb1...` (SegWit and Taproot), `X...` or `Y...` (legacy) |
 
-Development Process
--------------------
+Building
+--------
 
-The `master` branch is regularly built (see `doc/build-*.md` for instructions) and tested, but it is not guaranteed to be
-completely stable. [Tags](https://github.com/globalboost/globalboost/tags) are created
-regularly from release branches to indicate new official, stable release versions of GlobalBoost Core.
+- Linux: see [doc/build-unix.md](doc/build-unix.md). In short:
 
-The https://github.com/globalboost-core/gui repository is used exclusively for the
-development of the GUI. Its master branch is identical in all monotree
-repositories. Release branches and tags do not exist, so please do not fork
-that repository unless it is for development reasons.
+  ```sh
+  ./autogen.sh
+  ./configure --with-gui=qt5
+  make -j"$(nproc)"
+  ```
 
-The contribution workflow is described in [CONTRIBUTING.md](CONTRIBUTING.md)
-and useful hints for developers can be found in [doc/developer-notes.md](doc/developer-notes.md).
+- Windows: download the installer from Releases (built by
+  [GitHub Actions](.github/workflows/build.yml)), or cross-compile from
+  Linux as in [doc/build-windows.md](doc/build-windows.md).
+- macOS: see [doc/build-osx.md](doc/build-osx.md).
+
+`make` also builds `bsty-miner`, the pool mining client used by the
+Mining tab; `--disable-bsty-miner` skips it.
 
 Testing
 -------
 
-Testing and code review is the bottleneck for development; we get more pull
-requests than we can review and test on short notice. Please be patient and help out by testing
-other people's pull requests, and remember this is a security-critical project where any mistake might cost people
-lots of money.
+```sh
+./src/bsty-miner --selftest                  # optimized PoW core vs consensus test vectors
+test/functional/mining_internal_miner.py     # built-in miner test
 
-### Automated Testing
+# Unit tests, skipping the inherited cases that still check Bitcoin values
+# (listed with reasons in test/unit-known-failures.txt), as CI does:
+./src/test/test_globalboost $(grep -v '^#' test/unit-known-failures.txt | grep . | sed 's|^|--run_test=!|')
 
-Developers are strongly encouraged to write [unit tests](src/test/README.md) for new code, and to
-submit new unit tests for old code. Unit tests can be compiled and run
-(assuming they weren't disabled in configure) with: `make check`. Further details on running
-and extending unit tests can be found in [/src/test/README.md](/src/test/README.md).
+test/functional/test_runner.py               # all functional tests (needs a build with wallet)
+```
 
-There are also [regression and integration tests](/test), written
-in Python.
-These tests can be run (if the [test dependencies](/test) are installed) with: `test/functional/test_runner.py`
+Some inherited unit and functional tests still expect Bitcoin's values
+(for example a 50 coin block reward) and fail on GlobalBoost until they are
+updated.
 
-The CI (Continuous Integration) systems make sure that every pull request is built for Windows, Linux, and macOS,
-and that unit/sanity tests are run automatically.
+Maintainers
+-----------
 
-### Manual Quality Assurance (QA) Testing
+Before a release, refresh the mainnet chain parameters (assumed-valid
+block, minimum chain work, transaction statistics, optional checkpoint)
+from a fully synced node:
 
-Changes should be tested by somebody other than the developer who wrote the
-code. This is especially important for large or high-risk changes. It is useful
-to add a test plan to the pull request description if testing the changes is
-not straightforward.
+```sh
+contrib/devtools/chainparams_refresh.py --apply --checkpoint --seeds
+```
 
-Translations
-------------
+License
+-------
 
-Changes to translations as well as new translations can be submitted to
-[GlobalBoost Core's Transifex page](https://www.transifex.com/globalboost/globalboost/).
-
-Translations are periodically pulled from Transifex and merged into the git repository. See the
-[translation process](doc/translation_process.md) for details on how this works.
-
-**Important**: We do not accept translation changes as GitHub pull requests because the next
-pull from Transifex would automatically overwrite them again.
+GlobalBoost Core is released under the terms of the MIT license. See
+[COPYING](COPYING) or https://opensource.org/licenses/MIT. It is based on
+Bitcoin Core; the optimized mining core uses openwall's yespower code
+(see `src/crypto/bsty/`).

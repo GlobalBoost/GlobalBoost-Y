@@ -16,6 +16,7 @@
 #include <key_io.h>
 #include <net.h>
 #include <node/context.h>
+#include <node/internal_miner.h>
 #include <node/miner.h>
 #include <pow.h>
 #include <rpc/blockchain.h>
@@ -26,6 +27,7 @@
 #include <script/descriptor.h>
 #include <script/script.h>
 #include <script/signingprovider.h>
+#include <script/standard.h>
 #include <shutdown.h>
 #include <timedata.h>
 #include <txmempool.h>
@@ -399,6 +401,127 @@ static RPCHelpMan generateblock()
     };
 }
 
+//! Fields describing the built-in miner (setgenerate, getmininginfo).
+static std::vector<RPCResult> InternalMinerResultFields()
+{
+    return {
+        {RPCResult::Type::BOOL, "generate", "Whether the built-in miner is running"},
+        {RPCResult::Type::NUM, "genproclimit", "Number of mining threads (0 when stopped)"},
+        {RPCResult::Type::NUM, "hashespersec", "Hashrate of the built-in miner over the last ~10 seconds"},
+        {RPCResult::Type::STR, "state", "stopped, starting, mining, waiting for peers, waiting for chain sync, or error: <reason>"},
+        {RPCResult::Type::STR, "address", "Payout address (empty if the miner was never started)"},
+        {RPCResult::Type::NUM, "blocksfound", "Blocks found by this miner that joined the active chain"},
+        {RPCResult::Type::NUM, "blocksstale", "Blocks found that did not join the active chain (lost a race)"},
+        {RPCResult::Type::STR_HEX, "lastblockhash", /*optional=*/true, "Hash of the last block found"},
+        {RPCResult::Type::NUM, "lastblockheight", /*optional=*/true, "Height of the last block found"},
+        {RPCResult::Type::NUM_TIME, "lastblocktime", /*optional=*/true, "When the last block was found, " + UNIX_EPOCH_TIME},
+        {RPCResult::Type::NUM, "totalhashes", "Hashes computed since the miner was started"},
+        {RPCResult::Type::STR, "codepath", "SIMD code path of the optimized PoW core (empty if never started)"},
+        {RPCResult::Type::STR, "sha256", "SHA-256 implementation used around the PoW (empty if never started)"},
+        {RPCResult::Type::NUM, "uptime", "Seconds since the miner was started (0 when stopped)"},
+    };
+}
+
+static UniValue InternalMinerToJSON(const node::InternalMinerStatus& st)
+{
+    UniValue o(UniValue::VOBJ);
+    o.pushKV("generate", st.running);
+    o.pushKV("genproclimit", st.threads);
+    o.pushKV("hashespersec", st.hashrate);
+    o.pushKV("state", st.state);
+    o.pushKV("address", st.address);
+    o.pushKV("blocksfound", st.blocks_found);
+    o.pushKV("blocksstale", st.blocks_stale);
+    if (!st.last_block_hash.empty()) {
+        o.pushKV("lastblockhash", st.last_block_hash);
+        o.pushKV("lastblockheight", st.last_block_height);
+        o.pushKV("lastblocktime", st.last_block_time);
+    }
+    o.pushKV("totalhashes", st.total_hashes);
+    o.pushKV("codepath", st.code_path);
+    o.pushKV("sha256", st.sha_path);
+    o.pushKV("uptime", st.started ? std::max<int64_t>(0, GetTime<std::chrono::seconds>().count() - st.started) : 0);
+    return o;
+}
+
+static node::InternalMiner& EnsureInternalMiner(const NodeContext& node)
+{
+    if (!node.internal_miner) {
+        throw JSONRPCError(RPC_INTERNAL_ERROR, "The built-in miner is not available");
+    }
+    return *node.internal_miner;
+}
+
+static RPCHelpMan setgenerate()
+{
+    return RPCHelpMan{"setgenerate",
+                "\nStart or stop the built-in CPU miner, which solo mines blocks paying to the given address.\n"
+                "It uses the optimized GlobalBoost yescrypt core and re-checks every block it finds with the\n"
+                "consensus code before submitting it. On mainnet it waits until the node has peers and is synced.\n",
+                {
+                    {"generate", RPCArg::Type::BOOL, RPCArg::Optional::NO, "true to start mining, false to stop"},
+                    {"genproclimit", RPCArg::Type::NUM, RPCArg::Default{-1}, "Number of mining threads; -1 uses one per logical CPU, 0 stops the miner"},
+                    {"address", RPCArg::Type::STR, RPCArg::DefaultHint{"the previous address, else -miningaddress"}, "Address to pay block rewards to (e.g. from getnewaddress)"},
+                },
+                RPCResult{RPCResult::Type::OBJ, "", "Built-in miner status", InternalMinerResultFields()},
+                RPCExamples{
+                    HelpExampleCli("setgenerate", "true 4 \"gb1qexampleaddress\"")
+            + HelpExampleCli("setgenerate", "false")
+            + HelpExampleRpc("setgenerate", "true, 4, \"gb1qexampleaddress\"")
+                },
+        [&](const RPCHelpMan& self, const JSONRPCRequest& request) -> UniValue
+{
+    NodeContext& node = EnsureAnyNodeContext(request.context);
+    node::InternalMiner& miner = EnsureInternalMiner(node);
+
+    const bool generate = request.params[0].get_bool();
+    const int threads = request.params[1].isNull() ? -1 : request.params[1].getInt<int>();
+    if (!generate || threads == 0) {
+        miner.Stop();
+        return InternalMinerToJSON(miner.GetStatus());
+    }
+
+    std::string address;
+    if (!request.params[2].isNull()) {
+        address = request.params[2].get_str();
+    } else {
+        address = miner.GetStatus().address;
+        if (address.empty() && node.args) address = node.args->GetArg("-miningaddress", "");
+    }
+    if (address.empty()) {
+        throw JSONRPCError(RPC_INVALID_PARAMETER, "No payout address: pass one (see getnewaddress) or start the node with -miningaddress");
+    }
+    const CTxDestination dest = DecodeDestination(address);
+    if (!IsValidDestination(dest)) {
+        throw JSONRPCError(RPC_INVALID_ADDRESS_OR_KEY, "Invalid payout address");
+    }
+    std::string error;
+    if (!miner.Start(threads, GetScriptForDestination(dest), address, error)) {
+        throw JSONRPCError(RPC_MISC_ERROR, error);
+    }
+    return InternalMinerToJSON(miner.GetStatus());
+},
+    };
+}
+
+static RPCHelpMan getgenerate()
+{
+    return RPCHelpMan{"getgenerate",
+                "\nReturns true if the built-in CPU miner is running (see setgenerate and getmininginfo).\n",
+                {},
+                RPCResult{RPCResult::Type::BOOL, "", "Whether the built-in miner is running"},
+                RPCExamples{
+                    HelpExampleCli("getgenerate", "")
+            + HelpExampleRpc("getgenerate", "")
+                },
+        [&](const RPCHelpMan& self, const JSONRPCRequest& request) -> UniValue
+{
+    NodeContext& node = EnsureAnyNodeContext(request.context);
+    return node.internal_miner && node.internal_miner->IsRunning();
+},
+    };
+}
+
 static RPCHelpMan getmininginfo()
 {
     return RPCHelpMan{"getmininginfo",
@@ -415,6 +538,7 @@ static RPCHelpMan getmininginfo()
                         {RPCResult::Type::NUM, "pooledtx", "The size of the mempool"},
                         {RPCResult::Type::STR, "chain", "current network name (main, test, signet, regtest)"},
                         {RPCResult::Type::STR, "warnings", "any network and blockchain warnings"},
+                        {RPCResult::Type::OBJ, "internalminer", "Built-in CPU miner (see setgenerate)", InternalMinerResultFields()},
                     }},
                 RPCExamples{
                     HelpExampleCli("getmininginfo", "")
@@ -437,6 +561,8 @@ static RPCHelpMan getmininginfo()
     obj.pushKV("pooledtx",         (uint64_t)mempool.size());
     obj.pushKV("chain", chainman.GetParams().NetworkIDString());
     obj.pushKV("warnings",         GetWarnings(false).original);
+    obj.pushKV("internalminer",    node.internal_miner ? InternalMinerToJSON(node.internal_miner->GetStatus())
+                                                       : InternalMinerToJSON(node::InternalMinerStatus{}));
     return obj;
 },
     };
@@ -1047,6 +1173,8 @@ void RegisterMiningRPCCommands(CRPCTable& t)
     static const CRPCCommand commands[]{
         {"mining", &getnetworkhashps},
         {"mining", &getmininginfo},
+        {"mining", &setgenerate},
+        {"mining", &getgenerate},
         {"mining", &prioritisetransaction},
         {"mining", &getblocktemplate},
         {"mining", &submitblock},

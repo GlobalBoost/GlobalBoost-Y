@@ -1,13 +1,13 @@
 AC_PREREQ([2.69])
 define(_CLIENT_VERSION_MAJOR, 25)
-define(_CLIENT_VERSION_MINOR, 0)
+define(_CLIENT_VERSION_MINOR, 1)
 define(_CLIENT_VERSION_BUILD, 0)
 define(_CLIENT_VERSION_RC, 0)
 define(_CLIENT_VERSION_IS_RELEASE, true)
-define(_COPYRIGHT_YEAR, 2023)
+define(_COPYRIGHT_YEAR, 2026)
 define(_COPYRIGHT_HOLDERS,[The %s developers])
 define(_COPYRIGHT_HOLDERS_SUBSTITUTION,[[GlobalBoost Core]])
-AC_INIT([GlobalBoost Core],m4_join([.], _CLIENT_VERSION_MAJOR, _CLIENT_VERSION_MINOR, _CLIENT_VERSION_BUILD)m4_if(_CLIENT_VERSION_RC, [0], [], [rc]_CLIENT_VERSION_RC),[https://github.com/globalboost/globalboost/issues],[globalboost],[https://globalboostcore.org/])
+AC_INIT([GlobalBoost Core],m4_join([.], _CLIENT_VERSION_MAJOR, _CLIENT_VERSION_MINOR, _CLIENT_VERSION_BUILD)m4_if(_CLIENT_VERSION_RC, [0], [], [rc]_CLIENT_VERSION_RC),[https://github.com/GlobalBoost/GlobalBoost-Y/issues],[globalboost],[https://globalboost.ai/])
 AC_CONFIG_SRCDIR([src/validation.cpp])
 AC_CONFIG_HEADERS([src/config/globalboost-config.h])
 AC_CONFIG_AUX_DIR([build-aux])
@@ -325,6 +325,12 @@ AC_ARG_ENABLE([werror],
                     [Treat compiler warnings as errors (default is no)])],
     [enable_werror=$enableval],
     [enable_werror=no])
+
+AC_ARG_ENABLE([bsty-miner],
+  [AS_HELP_STRING([--disable-bsty-miner],
+  [do not build bsty-miner, the stratum pool mining client used by the wallet's Mining page (default is to build it)])],
+  [build_bsty_miner=$enableval],
+  [build_bsty_miner=yes])
 
 AC_ARG_ENABLE([external-signer],
     [AS_HELP_STRING([--enable-external-signer],[compile external signer support (default is auto, requires Boost::Process)])],
@@ -1882,6 +1888,18 @@ AM_CONDITIONAL([ENABLE_AVX2], [test "$enable_avx2" = "yes"])
 AM_CONDITIONAL([ENABLE_X86_SHANI], [test "$enable_x86_shani" = "yes"])
 AM_CONDITIONAL([ENABLE_ARM_CRC], [test "$enable_arm_crc" = "yes"])
 AM_CONDITIONAL([ENABLE_ARM_SHANI], [test "$enable_arm_shani" = "yes"])
+dnl Optimized BSTY proof-of-work core used by the built-in miner and bsty-miner:
+dnl every SIMD code path for the target CPU family is compiled and the best one
+dnl is picked at run time.
+case $host_cpu in
+  x86_64|amd64) bsty_arch=x86_64 ;;
+  aarch64|arm64) bsty_arch=arm64 ;;
+  *) bsty_arch=other ;;
+esac
+AM_CONDITIONAL([BSTY_ARCH_X86_64], [test "$bsty_arch" = "x86_64"])
+AM_CONDITIONAL([BSTY_ARCH_ARM64], [test "$bsty_arch" = "arm64"])
+AM_CONDITIONAL([BSTY_ARCH_OTHER], [test "$bsty_arch" = "other"])
+AM_CONDITIONAL([BUILD_BSTY_MINER], [test "$build_bsty_miner" = "yes"])
 AM_CONDITIONAL([USE_ASM], [test "$use_asm" = "yes"])
 AM_CONDITIONAL([WORDS_BIGENDIAN], [test "$ac_cv_c_bigendian" = "yes"])
 AM_CONDITIONAL([USE_NATPMP], [test "$use_natpmp" = "yes"])
@@ -2018,6 +2036,7 @@ if test $globalboost_enable_qt != "no"; then
     echo "    with qr       = $use_qr"
 fi
 echo "  with zmq        = $use_zmq"
+echo "  with bsty-miner = $build_bsty_miner (PoW core: $bsty_arch)"
 if test $enable_fuzz = "no"; then
     echo "  with test       = $use_tests"
 else

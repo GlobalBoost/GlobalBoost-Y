@@ -23,7 +23,9 @@ import copy
 import hashlib
 from io import BytesIO
 import math
+import os
 import random
+import re
 import socket
 import struct
 import time
@@ -716,6 +718,41 @@ class CBlockHeader:
             % (self.nVersion, self.hashPrevBlock, self.hashMerkleRoot,
                time.ctime(self.nTime), self.nBits, self.nNonce)
 
+
+class _YescryptPow:
+    """GlobalBoost-Y proof of work (yescrypt 0.5, N=2048, r=8, BSTY ClientKey).
+
+    Computed by the in-tree bsty-miner (src/bsty-miner --check-header -),
+    kept running as a co-process, so Python-built test blocks carry valid
+    proof of work. The block hash (identity) stays sha256d as on the node.
+    """
+    proc = None
+
+    @classmethod
+    def hash(cls, header: bytes) -> int:
+        if cls.proc is None:
+            import shutil
+            import subprocess
+            exe = os.getenv("BSTY_MINER") or shutil.which("bsty-miner")
+            if not exe:
+                raise RuntimeError("bsty-miner not found: build it (it is part of the default build) "
+                                   "or set BSTY_MINER to its path")
+            cls.proc = subprocess.Popen([exe, "--check-header", "-"], stdin=subprocess.PIPE,
+                                        stdout=subprocess.PIPE, text=True, bufsize=1)
+        cls.proc.stdin.write(header.hex() + "\n")
+        cls.proc.stdin.flush()
+        line = cls.proc.stdout.readline()
+        m = re.search(r"pow ([0-9a-f]{64})", line)
+        if not m:
+            raise RuntimeError(f"unexpected bsty-miner output: {line!r}")
+        return int(m.group(1), 16)
+
+
+def pow_hash(header: bytes) -> int:
+    """Proof-of-work hash of an 80-byte header as an integer (compare with the target)."""
+    assert len(header) == 80
+    return _YescryptPow.hash(header)
+
 BLOCK_HEADER_SIZE = len(CBlockHeader().serialize())
 assert_equal(BLOCK_HEADER_SIZE, 80)
 
@@ -771,7 +808,7 @@ class CBlock(CBlockHeader):
     def is_valid(self):
         self.calc_sha256()
         target = uint256_from_compact(self.nBits)
-        if self.sha256 > target:
+        if pow_hash(CBlockHeader.serialize(self)) > target:
             return False
         for tx in self.vtx:
             if not tx.is_valid():
@@ -783,9 +820,9 @@ class CBlock(CBlockHeader):
     def solve(self):
         self.rehash()
         target = uint256_from_compact(self.nBits)
-        while self.sha256 > target:
+        while pow_hash(CBlockHeader.serialize(self)) > target:
             self.nNonce += 1
-            self.rehash()
+        self.rehash()
 
     # Calculate the block weight using witness and non-witness
     # serialization size (does NOT use sigops).

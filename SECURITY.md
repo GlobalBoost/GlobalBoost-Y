@@ -2,19 +2,18 @@
 
 ## Supported Versions
 
-See our website for versions of GlobalBoost Core that are currently supported with
-security updates: https://globalboostcore.org/en/lifecycle/#schedule
+Security fixes go into the latest GlobalBoost Core release (currently the
+25.x series). Please run the newest version from
+https://github.com/GlobalBoost/GlobalBoost-Y/releases.
 
 ## Reporting a Vulnerability
 
-To report security issues send an email to security@globalboostcore.org (not for support).
+Please report security issues **privately** through GitHub:
+https://github.com/GlobalBoost/GlobalBoost-Y/security/advisories/new
+(the "Report a vulnerability" button on the repository's Security tab).
+Do not open a public issue for security problems, and do not use the
+security channel for support questions.
 
-The following keys may be used to communicate sensitive information to developers:
-
-| Name | Fingerprint |
-|------|-------------|
-| Pieter Wuille | 133E AC17 9436 F14A 5CF1  B794 860F EB80 4E66 9320 |
-| Michael Ford | E777 299F C265 DD04 7930  70EB 944D 35F9 AC3D B76A |
-| Andrew Chow | 1528 1230 0785 C964 44D3  334D 1756 5732 E08E 5E41 |
-
-You can import a key by running the following command with that individual’s fingerprint: `gpg --keyserver hkps://keys.openpgp.org --recv-keys "<fingerprint>"` Ensure that you put quotes around fingerprints containing spaces.
+If the issue also affects upstream Bitcoin Core, please also follow the
+Bitcoin Core security policy at https://bitcoincore.org/en/contact/ so it
+can be fixed there as well.

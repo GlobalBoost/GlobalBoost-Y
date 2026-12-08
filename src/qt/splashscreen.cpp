@@ -26,6 +26,10 @@
 #include <QRadialGradient>
 #include <QScreen>
 
+namespace {
+//! Height in pixels of the navy and red GlobalBoost stripe at the bottom of the splash.
+constexpr int STRIPE_HEIGHT = 12;
+} // namespace
 
 SplashScreen::SplashScreen(const NetworkStyle* networkStyle)
     : QWidget()
@@ -65,8 +69,10 @@ SplashScreen::SplashScreen(const NetworkStyle* networkStyle)
     QRect rGradient(QPoint(0,0), splashSize);
     pixPaint.fillRect(rGradient, gradient);
 
-    // draw the globalboost icon, expected size of PNG: 1024x1024
-    QRect rectIcon(QPoint(-150,-122), QSize(430,430));
+    // draw the globalboost icon, expected size of PNG: 1024x1024.
+    // The GlobalBoost mark fills its canvas edge to edge, so it is drawn a little
+    // smaller than upstream's padded icon to keep it clear of the title text.
+    QRect rectIcon(QPoint(-140,-100), QSize(370,370));
 
     const QSize requiredSize(1024,1024);
     QPixmap icon(networkStyle->getAppIcon().pixmap(requiredSize));
@@ -84,7 +90,9 @@ SplashScreen::SplashScreen(const NetworkStyle* networkStyle)
     pixPaint.setFont(QFont(font, 33*fontFactor));
     fm = pixPaint.fontMetrics();
     titleTextWidth  = GUIUtil::TextWidth(fm, titleText);
+    pixPaint.setPen(QColor(0, 49, 128));   // GlobalBoost navy
     pixPaint.drawText(pixmap.width()/devicePixelRatio-titleTextWidth-paddingRight,paddingTop,titleText);
+    pixPaint.setPen(QColor(100,100,100));
 
     pixPaint.setFont(QFont(font, 15*fontFactor));
 
@@ -104,6 +112,23 @@ SplashScreen::SplashScreen(const NetworkStyle* networkStyle)
         const int y = paddingTop+titleCopyrightVSpace;
         QRect copyrightRect(x, y, pixmap.width() - x - paddingRight, pixmap.height() - y);
         pixPaint.drawText(copyrightRect, Qt::AlignLeft | Qt::AlignTop | Qt::TextWordWrap, copyrightText);
+    }
+
+    // GlobalBoost brand stripe along the bottom edge, tagline under the copyright
+    // lines (kept away from the bottom, where startup progress messages appear)
+    {
+        const int w = pixmap.width() / devicePixelRatio;
+        const int h = pixmap.height() / devicePixelRatio;
+        pixPaint.fillRect(QRect(0, h - STRIPE_HEIGHT, w, STRIPE_HEIGHT / 2), QColor(0, 49, 128));
+        pixPaint.fillRect(QRect(0, h - STRIPE_HEIGHT / 2, w, STRIPE_HEIGHT / 2), QColor(224, 4, 28));
+        QFont tagFont = QFont(font, 10 * fontFactor);
+        tagFont.setWeight(QFont::Bold);
+        pixPaint.setFont(tagFont);
+        pixPaint.setPen(QColor(224, 4, 28));
+        const QString tagline = QStringLiteral("Ownership \u00b7 Liberty \u00b7 Privacy");
+        const int x = pixmap.width()/devicePixelRatio-titleTextWidth-paddingRight;
+        pixPaint.drawText(x, paddingTop + titleCopyrightVSpace + 62, tagline);
+        pixPaint.setPen(QColor(100, 100, 100));
     }
 
     // draw additional text if special network
@@ -222,7 +247,7 @@ void SplashScreen::paintEvent(QPaintEvent *event)
 {
     QPainter painter(this);
     painter.drawPixmap(0, 0, pixmap);
-    QRect r = rect().adjusted(5, 5, -5, -5);
+    QRect r = rect().adjusted(5, 5, -5, -5 - STRIPE_HEIGHT);
     painter.setPen(curColor);
     painter.drawText(r, curAlignment, curMessage);
 }

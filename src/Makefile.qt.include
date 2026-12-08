@@ -87,7 +87,8 @@ QT_MOC_CPP = \
   qt/moc_walletcontroller.cpp \
   qt/moc_walletframe.cpp \
   qt/moc_walletmodel.cpp \
-  qt/moc_walletview.cpp
+  qt/moc_walletview.cpp \
+  qt/moc_miningpage.cpp
 
 GLOBALBOOST_MM = \
   qt/macdockiconhandler.mm \
@@ -166,6 +167,7 @@ GLOBALBOOST_QT_H = \
   qt/walletmodel.h \
   qt/walletmodeltransaction.h \
   qt/walletview.h \
+  qt/miningpage.h \
   qt/winshutdownmonitor.h
 
 QT_RES_FONTS = \
@@ -200,6 +202,7 @@ QT_RES_ICONS = \
   qt/res/icons/hd_disabled.png \
   qt/res/icons/hd_enabled.png \
   qt/res/icons/history.png \
+  qt/res/icons/mining.png \
   qt/res/icons/lock_closed.png \
   qt/res/icons/lock_open.png \
   qt/res/icons/network_disabled.png \
@@ -278,7 +281,8 @@ GLOBALBOOST_QT_WALLET_CPP = \
   qt/walletframe.cpp \
   qt/walletmodel.cpp \
   qt/walletmodeltransaction.cpp \
-  qt/walletview.cpp
+  qt/walletview.cpp \
+  qt/miningpage.cpp
 
 GLOBALBOOST_QT_CPP = $(GLOBALBOOST_QT_BASE_CPP)
 if TARGET_WINDOWS

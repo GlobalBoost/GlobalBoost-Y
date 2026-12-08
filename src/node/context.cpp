@@ -4,6 +4,8 @@
 
 #include <node/context.h>
 
+#include <node/internal_miner.h>
+
 #include <addrman.h>
 #include <banman.h>
 #include <interfaces/chain.h>
