@@ -239,6 +239,7 @@ GLOBALBOOST_CORE_H = \
   node/database_args.h \
   node/eviction.h \
   node/interface_ui.h \
+  node/internal_miner.h \
   node/mempool_args.h \
   node/mempool_persist_args.h \
   node/miner.h \
@@ -430,6 +431,7 @@ libglobalboost_node_a_SOURCES = \
   node/eviction.cpp \
   node/interface_ui.cpp \
   node/interfaces.cpp \
+  node/internal_miner.cpp \
   node/mempool_args.cpp \
   node/mempool_persist_args.cpp \
   node/miner.cpp \

@@ -10,6 +10,7 @@
 #include <init.h>
 
 #include <kernel/checks.h>
+#include <key_io.h>
 #include <kernel/mempool_persist.h>
 #include <kernel/validation_cache_sizes.h>
 
@@ -43,6 +44,7 @@
 #include <node/chainstatemanager_args.h>
 #include <node/context.h>
 #include <node/interface_ui.h>
+#include <node/internal_miner.h>
 #include <node/mempool_args.h>
 #include <node/mempool_persist_args.h>
 #include <node/miner.h>
@@ -240,6 +242,8 @@ void Shutdown(NodeContext& node)
     /// Be sure that anything that writes files or flushes caches only does this if the respective
     /// module was initialized.
     util::ThreadRename("shutoff");
+    // Stop the built-in miner first: it uses the chainstate and mempool.
+    if (node.internal_miner) node.internal_miner->Stop();
     if (node.mempool) node.mempool->AddTransactionsUpdated(1);
 
     StopHTTPRPC();
@@ -338,6 +342,7 @@ void Shutdown(NodeContext& node)
     node.kernel.reset();
     node.mempool.reset();
     node.fee_estimator.reset();
+    node.internal_miner.reset();
     node.chainman.reset();
     node.scheduler.reset();
 
@@ -595,6 +600,9 @@ void SetupServerArgs(ArgsManager& argsman)
 
     argsman.AddArg("-blockmaxweight=<n>", strprintf("Set maximum BIP141 block weight (default: %d)", DEFAULT_BLOCK_MAX_WEIGHT), ArgsManager::ALLOW_ANY, OptionsCategory::BLOCK_CREATION);
     argsman.AddArg("-blockmintxfee=<amt>", strprintf("Set lowest fee rate (in %s/kvB) for transactions to be included in block creation. (default: %s)", CURRENCY_UNIT, FormatMoney(DEFAULT_BLOCK_MIN_TX_FEE)), ArgsManager::ALLOW_ANY, OptionsCategory::BLOCK_CREATION);
+    argsman.AddArg("-gen", strprintf("Start the built-in CPU miner at startup (default: %u). Needs -miningaddress", false), ArgsManager::ALLOW_ANY, OptionsCategory::BLOCK_CREATION);
+    argsman.AddArg("-genproclimit=<n>", "Number of built-in miner threads (-1 = one per logical CPU, default: -1)", ArgsManager::ALLOW_ANY, OptionsCategory::BLOCK_CREATION);
+    argsman.AddArg("-miningaddress=<addr>", "Address the built-in miner pays block rewards to (used by -gen and by setgenerate when no address is given)", ArgsManager::ALLOW_ANY, OptionsCategory::BLOCK_CREATION);
     argsman.AddArg("-blockversion=<n>", "Override block version to test forking scenarios", ArgsManager::ALLOW_ANY | ArgsManager::DEBUG_ONLY, OptionsCategory::BLOCK_CREATION);
 
     argsman.AddArg("-rest", strprintf("Accept public REST requests (default: %u)", DEFAULT_REST_ENABLE), ArgsManager::ALLOW_ANY, OptionsCategory::RPC);
@@ -1874,6 +1882,9 @@ bool AppInitMain(NodeContext& node, interfaces::BlockAndHeaderTipInfo* tip_info)
     // hash=0x0. This will lead to erroroneous responses for things like
     // waitforblockheight.
     RPCNotifyBlockChange(WITH_LOCK(chainman.GetMutex(), return chainman.ActiveTip()));
+    // Built-in miner (setgenerate RPC, wallet Mining page, -gen).
+    node.internal_miner = std::make_unique<node::InternalMiner>(node);
+
     SetRPCWarmupFinished();
 
     uiInterface.InitMessage(_("Done loading").translated);
@@ -1892,6 +1903,17 @@ bool AppInitMain(NodeContext& node, interfaces::BlockAndHeaderTipInfo* tip_info)
 #if HAVE_SYSTEM
     StartupNotify(args);
 #endif
+
+    if (args.GetBoolArg("-gen", false)) {
+        const std::string mining_address = args.GetArg("-miningaddress", "");
+        const CTxDestination dest = DecodeDestination(mining_address);
+        std::string error;
+        if (!IsValidDestination(dest)) {
+            InitWarning(_("-gen needs a valid -miningaddress; the built-in miner was not started."));
+        } else if (!node.internal_miner->Start(args.GetIntArg("-genproclimit", -1), GetScriptForDestination(dest), mining_address, error)) {
+            InitWarning(Untranslated(strprintf("The built-in miner was not started: %s", error)));
+        }
+    }
 
     return true;
 }

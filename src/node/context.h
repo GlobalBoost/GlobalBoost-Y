@@ -30,6 +30,7 @@ class WalletLoader;
 } // namespace interfaces
 
 namespace node {
+class InternalMiner;
 //! NodeContext struct containing references to chain state and connection
 //! state.
 //!
@@ -52,6 +53,9 @@ struct NodeContext {
     std::unique_ptr<CBlockPolicyEstimator> fee_estimator;
     std::unique_ptr<PeerManager> peerman;
     std::unique_ptr<ChainstateManager> chainman;
+    //! Built-in solo miner (setgenerate RPC / wallet Mining page). Declared
+    //! after chainman so it is destroyed (and its threads stopped) first.
+    std::unique_ptr<InternalMiner> internal_miner;
     std::unique_ptr<BanMan> banman;
     ArgsManager* args{nullptr}; // Currently a raw pointer because the memory is not managed by this struct
     std::unique_ptr<interfaces::Chain> chain;
