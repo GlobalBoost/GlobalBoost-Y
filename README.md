@@ -11,7 +11,7 @@ SegWit and Taproot. It downloads and fully validates every block and
 transaction, keeps your keys on your own computer, and, starting with
 25.1.0, **lets you mine BSTY straight from the wallet**.
 
-- Website: https://globalboost.ai
+- Website: https://globalboost.ai and https://Globalboo.ST
 - Downloads: [GitHub Releases](https://github.com/GlobalBoost/GlobalBoost-Y/releases)
 - Standalone CPU miner: [bsty-miner](https://github.com/GlobalBoost/bsty-miner)
 
